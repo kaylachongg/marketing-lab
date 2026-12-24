@@ -12,7 +12,7 @@ import { CAREERS, getCareer } from "@/content/careers";
 import { getLesson, LESSONS } from "@/content/lessons";
 import { getSkill } from "@/content/skills";
 import { day, uid } from "@/lib/format";
-import { academyLevel, activePaths, gapsFor, isDone, overall, readiness, recommended, strengths } from "@/lib/progress";
+import { academyLevel, activePaths, gapsFor, isDone, overall, recommended, strengths } from "@/lib/progress";
 import { update } from "@/lib/store";
 import { hasSamples, withoutSamples } from "@/lib/store/seed";
 import type { AppState } from "@/lib/store/state";

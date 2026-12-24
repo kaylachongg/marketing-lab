@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MarketingLab
 
-## Getting Started
+A personal marketing university: 12 academies, Google and Meta Ads simulators, an SEO lab, analytics practice, missions, a skills profile, career pathways and a portfolio.
 
-First, run the development server:
+Next.js (App Router), TypeScript and Tailwind CSS. No accounts, API keys or environment variables are needed.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm test           # content integrity, simulators, scoring
+npm run typecheck
+npm run lint
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Deploy by importing the repository in Vercel. The defaults work.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Where things are
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Path | Contents |
+| --- | --- |
+| `src/content` | Lessons, academies, missions, careers, exercises and sample data. Edit these to change the curriculum. |
+| `src/lib/sim` | Google and Meta simulation engines (pure functions, seeded so that results repeat) |
+| `src/lib/store` | State, persistence and first-visit data |
+| `src/views` | One interactive view for each area |
+| `src/components` | Shared interface components |
+| `src/app` | Routes |
+| `supabase` | Schema and steps for moving data out of the browser |
 
-## Learn More
+## Rules the code keeps
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Skill levels change only when the person changes them** on My Skills. Lessons and missions add evidence.
+- **Simulated work is always labelled.** Items made in a simulator can't be relabelled as professional experience.
+- **Simulator results are teaching estimates**, not forecasts. No ad account or AI service is connected.
+- Data lives in this browser's local storage. Export backups from Settings.
