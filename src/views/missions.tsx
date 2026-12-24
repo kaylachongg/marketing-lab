@@ -67,7 +67,7 @@ function Work({ m, s }: { m: Mission; s: AppState }) {
   };
   return (
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-      <div className="space-y-5 xl:order-1">
+      <div className="min-w-0 space-y-5 xl:order-1">
         {done && (
           <Panel title={`Feedback: ${Math.round(result.total * 100)}%`} action={<Button size="sm" variant="secondary" onClick={() => set(() => ({ submittedAt: undefined }))}>Revise and resubmit</Button>}>
             <dl className="mb-4 grid grid-cols-3 gap-4"><Stat label="Decisions" value={pct(result.decisions, 0)} />{result.budget !== null && <Stat label="Budget" value={pct(result.budget, 0)} />}<Stat label="Written coverage" value={pct(result.written, 0)} /></dl>
@@ -99,7 +99,7 @@ function Work({ m, s }: { m: Mission; s: AppState }) {
               return (
                 <fieldset key={d.id}>
                   <legend className="mb-2 font-semibold">{d.q}</legend>
-                  <div className="grid gap-2">{d.options.map((o, i) => <Choice key={o.t} type="radio" name={d.id} disabled={done} checked={pick === i} onChange={() => set((x) => ({ decisions: { ...x.decisions, [d.id]: i } }))} title={o.t}>{done && (pick === i || i === best) ? <>{i === best && <strong className="text-good">Strongest choice. </strong>}{o.why}</> : undefined}</Choice>)}</div>
+                  <div className="grid gap-2">{d.options.map((o, i) => <Choice key={o.t} type="radio" name={d.id} disabled={done} reviewed={done} checked={pick === i} onChange={() => set((x) => ({ decisions: { ...x.decisions, [d.id]: i } }))} title={o.t}>{done && (pick === i || i === best) ? <>{i === best && <strong className="text-good">Strongest choice. </strong>}{o.why}</> : undefined}</Choice>)}</div>
                 </fieldset>
               );
             })}
@@ -144,7 +144,7 @@ function Work({ m, s }: { m: Mission; s: AppState }) {
         {!done && <div className="flex flex-wrap items-center gap-3"><Button disabled={gaps.length > 0} onClick={submit}>Submit for feedback</Button>{gaps.length > 0 && <span className="text-sm text-muted">Still to do: {gaps.join(", ")}.</span>}</div>}
       </div>
 
-      <aside className="order-first space-y-5 xl:order-2 xl:sticky xl:top-6 xl:self-start">
+      <aside className="order-first min-w-0 space-y-5 xl:order-2 xl:sticky xl:top-6 xl:self-start">
         <Panel title="The brief">
           <h3 className="font-bold">Objectives</h3><ul className="mb-4 mt-1 list-disc space-y-1 pl-5 text-sm marker:text-brand">{m.objectives.map((o) => <li key={o}>{o}</li>)}</ul>
           <h3 className="font-bold">Budget</h3><p className="mb-4 mt-1 text-sm">{m.budget}</p>

@@ -326,7 +326,10 @@ export function reviewGoogle(d: GoogleDraft): Check[] {
   const warn = (step: number, text: string) => out.push({ level: "warning", text, step });
   const kwCount = d.groups.reduce((t, g) => t + g.keywords.length, 0);
   if (!(d.budget >= 300)) err(1, "Set a monthly budget of at least RM300.");
-  if (!d.groups.length) err(2, "Create at least one ad group.");
+  if (!d.groups.length) {
+    err(2, "Create at least one ad group.");
+    err(4, "Write at least one ad.");
+  }
   for (const g of d.groups) {
     if (!g.keywords.length) err(2, `“${g.name}” has no keywords.`);
     if (adStrength(g).label === "Incomplete") err(4, `“${g.name}” needs at least 3 headlines and 2 descriptions.`);

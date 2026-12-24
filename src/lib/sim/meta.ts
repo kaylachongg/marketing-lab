@@ -404,7 +404,10 @@ export function reviewMeta(d: MetaDraft): MetaCheck[] {
   const err = (step: number, text: string) => out.push({ level: "error", text, step });
   const warn = (step: number, text: string) => out.push({ level: "warning", text, step });
   if (!(d.budget >= 200)) err(2, "Set a total budget of at least RM200.");
-  if (!d.adSets.length) err(3, "Create at least one ad set.");
+  if (!d.adSets.length) {
+    err(3, "Create at least one ad set.");
+    err(5, "Create at least one ad.");
+  }
   if (d.excluded.length >= PLACEMENTS.length) err(4, "Leave at least one placement on.");
   if (d.budgetMode === "adset" && d.adSets.length && d.adSets.every((a) => a.weight <= 0)) err(2, "Give at least one ad set a share of the budget.");
   const weekly = (d.budget / d.days) * 7;

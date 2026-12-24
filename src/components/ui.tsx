@@ -148,9 +148,9 @@ export const Input = ({ className, ...p }: InputHTMLAttributes<HTMLInputElement>
 export const Textarea = ({ className, ...p }: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea className={cx(control, "leading-relaxed", className)} {...p} />;
 export const Select = ({ className, ...p }: SelectHTMLAttributes<HTMLSelectElement>) => <select className={cx(control, className)} {...p} />;
 
-export function Choice({ type, name, checked, onChange, title, children, disabled }: { type: "radio" | "checkbox"; name: string; checked: boolean; onChange: () => void; title: ReactNode; children?: ReactNode; disabled?: boolean }) {
+export function Choice({ type, name, checked, onChange, title, children, disabled, reviewed }: { type: "radio" | "checkbox"; name: string; checked: boolean; onChange: () => void; title: ReactNode; children?: ReactNode; disabled?: boolean; /** Locked after marking: stays fully readable. */ reviewed?: boolean }) {
   return (
-    <label className={cx("flex h-full gap-3 rounded-lg border p-3 transition-colors", checked ? "border-brand bg-brand-soft" : "border-line-strong bg-surface hover:bg-sunken", disabled && "opacity-55")}>
+    <label className={cx("flex h-full gap-3 rounded-lg border p-3 transition-colors", checked ? "border-brand bg-brand-soft" : "border-line-strong bg-surface hover:bg-sunken", disabled && !reviewed && "opacity-55")}>
       <input type={type} name={name} checked={checked} disabled={disabled} onChange={onChange} className="mt-1 size-4 shrink-0 accent-brand" />
       <span className="min-w-0">
         <span className="block text-sm font-semibold">{title}</span>
@@ -162,7 +162,7 @@ export function Choice({ type, name, checked, onChange, title, children, disable
 
 export function Tabs<T extends string>({ value, onChange, items, label }: { value: T; onChange: (v: T) => void; items: { id: T; label: string }[]; label: string }) {
   return (
-    <div role="group" aria-label={label} className="flex max-w-full gap-1 overflow-x-auto rounded-lg bg-sunken p-1">
+    <div role="group" aria-label={label} className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-lg bg-sunken p-1">
       {items.map((i) => (
         <button key={i.id} type="button" aria-pressed={value === i.id} onClick={() => onChange(i.id)} className={cx("min-h-8 whitespace-nowrap rounded-md px-3 text-sm font-semibold", value === i.id ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink")}>
           {i.label}

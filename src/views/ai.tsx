@@ -85,7 +85,7 @@ function Review({ s }: { s: AppState }) {
           const on = flags.includes(p.id);
           const right = on === p.issue;
           return (
-            <Choice key={p.id} type="checkbox" name={p.id} disabled={shown} checked={on} onChange={() => setFlags(on ? flags.filter((f) => f !== p.id) : [...flags, p.id])} title={p.text}>
+            <Choice key={p.id} type="checkbox" name={p.id} disabled={shown} reviewed={shown} checked={on} onChange={() => setFlags(on ? flags.filter((f) => f !== p.id) : [...flags, p.id])} title={p.text}>
               {shown && <span className="flex gap-1.5 text-ink">{right ? <Check size={16} className="mt-0.5 shrink-0 text-good" aria-label="Correct" /> : <X size={16} className="mt-0.5 shrink-0 text-bad" aria-label="Incorrect" />}<span><strong>{p.issue ? "Don't publish." : "Fine to publish."}</strong> {p.why}</span></span>}
             </Choice>
           );
