@@ -6,12 +6,14 @@ import { BarList, LineChart } from "@/components/charts";
 import { Ready } from "@/components/ready";
 import { CharCount, Checks, Delta, Section, Stepper } from "@/components/sim";
 import { Badge, Button, ButtonLink, Callout, Choice, cx, Dialog, Empty, Field, Input, PageHeader, Panel, Select, SimulatedBadge, SimulatedFrame, Stat, Table, Tabs, Textarea } from "@/components/ui";
+import type { Place } from "@/content/google-questions";
 import { mult, num, pct, ratio, rm, uid } from "@/lib/format";
 import { addPortfolio, log, update } from "@/lib/store";
 import type { AppState, SavedGoogle } from "@/lib/store/state";
 import { adStrength, adviseGoogle, DAYS, filled, LIMITS, matches, newGoogleDraft, newGroup, OBJECTIVES, reviewGoogle, simulateGoogle, STEPS, STRATEGIES, sum, type AdGroup, type Advice, type GoogleDraft, type GoogleObjective, type GoogleRun, type Keyword, type MatchType, type Strategy } from "@/lib/sim/google";
 import { getGoogleScenario, GOOGLE_SCENARIOS, type GoogleScenario } from "@/lib/sim/google-data";
 import { INTENT } from "@/lib/sim/google-guide";
+import { AskHelp } from "./google-ask";
 import { AdsGuide, BidGuide, BudgetGuide, KeywordGuide, NegativeGuide, ReviewGuide, ScenarioGuide, SettingsGuide } from "./google-guide";
 
 type Patch = Partial<GoogleDraft> | ((d: GoogleDraft) => Partial<GoogleDraft>);
@@ -42,22 +44,25 @@ const start = (scenarioId: string) =>
 
 function PickScenario() {
   return (
-    <Panel title="Choose a business" note="All businesses and figures are invented for practice. Volumes and CPCs are sample data, not live market data.">
-      <ul className="grid gap-4 md:grid-cols-2">
-        {GOOGLE_SCENARIOS.map((x) => (
-          <li key={x.id} className="flex flex-col rounded-lg border border-line p-4">
-            <h3 className="text-lg font-bold">{x.name}</h3>
-            <p className="text-sm font-medium text-brand">{x.sector}</p>
-            <p className="mt-2 flex-1 text-sm text-muted">{x.background}</p>
-            <dl className="my-4 grid grid-cols-2 gap-3">
-              <Stat label="Target CPA" value={`RM${x.targetCpa}`} />
-              <Stat label={`Value per ${x.conversion.toLowerCase()}`} value={`RM${x.value}`} />
-            </dl>
-            <Button onClick={() => start(x.id)}>Start with {x.name}</Button>
-          </li>
-        ))}
-      </ul>
-    </Panel>
+    <div className="space-y-5 pb-12">
+      <AskHelp place="pick" />
+      <Panel title="Choose a business" note="All businesses and figures are invented for practice. Volumes and CPCs are sample data, not live market data.">
+        <ul className="grid gap-4 md:grid-cols-2">
+          {GOOGLE_SCENARIOS.map((x) => (
+            <li key={x.id} className="flex flex-col rounded-lg border border-line p-4">
+              <h3 className="text-lg font-bold">{x.name}</h3>
+              <p className="text-sm font-medium text-brand">{x.sector}</p>
+              <p className="mt-2 flex-1 text-sm text-muted">{x.background}</p>
+              <dl className="my-4 grid grid-cols-2 gap-3">
+                <Stat label="Target CPA" value={`RM${x.targetCpa}`} />
+                <Stat label={`Value per ${x.conversion.toLowerCase()}`} value={`RM${x.value}`} />
+              </dl>
+              <Button onClick={() => start(x.id)}>Start with {x.name}</Button>
+            </li>
+          ))}
+        </ul>
+      </Panel>
+    </div>
   );
 }
 
@@ -85,7 +90,7 @@ function Workspace({ saved, s }: { saved: SavedGoogle; s: AppState }) {
   const guide = !saved.hideGuide;
   const props = { d, sc, set, guide, last: saved.runs[0] };
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 pb-12">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Tabs label="Simulator view" value={view} onChange={setView} items={[{ id: "build", label: "Build" }, { id: "results", label: `Results${saved.runs.length ? ` (${saved.runs[0].period})` : ""}` }]} />
         <div className="flex flex-wrap gap-2">
@@ -102,6 +107,7 @@ function Workspace({ saved, s }: { saved: SavedGoogle; s: AppState }) {
           </div>
         </Dialog>
       )}
+      <AskHelp place={view === "results" && saved.runs.length ? "results" : (d.step as Place)} context={{ sc, d, run: saved.runs[0] }} />
       {view === "build" ? (
         <div className="grid gap-5 lg:grid-cols-[200px_minmax(0,1fr)]">
           <nav aria-label="Campaign steps" className="min-w-0 lg:sticky lg:top-6 lg:self-start">
