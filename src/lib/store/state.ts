@@ -74,6 +74,8 @@ export interface SavedGoogle {
   name: string;
   draft: GoogleDraft;
   runs: GoogleRun[];
+  /** The beginner guide shows unless this is set. */
+  hideGuide?: boolean;
 }
 export interface SavedMeta {
   id: string;
