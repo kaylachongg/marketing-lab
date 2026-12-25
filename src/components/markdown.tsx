@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /** Inline marks used in lesson text: **bold** and {{code}}. */
-function inline(text: string): ReactNode[] {
+export function inline(text: string): ReactNode[] {
   return text.split(/(\*\*.+?\*\*|\{\{.+?\}\}(?!\}))/g).map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**")) return <strong key={i}>{inline(part.slice(2, -2))}</strong>;
     if (part.startsWith("{{")) return <code key={i} className="rounded bg-sunken px-1.5 py-0.5 font-mono text-[0.88em]">{part.slice(2, -2)}</code>;
