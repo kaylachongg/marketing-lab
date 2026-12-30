@@ -348,7 +348,7 @@ export const QUESTIONS: Question[] = [
   },
 ];
 
-/** Questions for each place in the simulator, most likely first. The first three are also shown on the page. */
+/** Questions for each place in the simulator, most likely first. */
 export const PLACE_QUESTIONS = {
   pick: ["real-money", "target-cpa", "value", "own-numbers", "seo-vs-ads", "conversion"],
   0: ["target-cpa", "break-even-roas", "value", "margin", "conversion", "own-numbers"],
