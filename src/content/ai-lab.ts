@@ -1,4 +1,4 @@
-export const AI_LESSONS = ["ai-workflow", "ai-prompting", "ai-in-platforms", "ai-governance", "seo-geo"];
+export const AI_LESSONS = ["ai-workflow", "ai-prompting", "ai-in-platforms", "ai-governance", "seo-geo", "seo-ai-access"];
 
 export const USE_CASES: { task: string; risk: "Low" | "Medium" | "High"; how: string; check: string }[] = [
   { task: "Brainstorm ad angles", risk: "Low", how: "Give it customer quotes and ask for 20 angles in different categories.", check: "Keep only angles that a real customer comment supports." },

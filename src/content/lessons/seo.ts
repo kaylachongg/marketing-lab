@@ -640,11 +640,11 @@ You can usually target a competitor's name as a keyword, but trademark rules can
   {
     id: "seo-geo",
     title: "GEO and AI search",
-    minutes: 12,
+    minutes: 16,
     level: "Advanced",
     skill: "ai-marketing",
     summary: "Being cited in AI-generated answers: what's established, what's unproven and what's being sold to you.",
-    objectives: ["Explain how AI answers use search", "Separate evidence from hype", "Set up sensible measurement"],
+    objectives: ["Explain how AI answers use search", "Separate evidence from hype", "Plan pages and off-site work that can be cited"],
     body: `## What changed
 People now get answers from Google's AI Overviews and AI Mode, and from assistants such as ChatGPT, Gemini, Claude and Perplexity. Some answers cite sources, and some searches end without a click. The terms **GEO** (generative engine optimisation) and **AEO** (answer engine optimisation) describe trying to be mentioned or cited there.
 
@@ -665,9 +665,27 @@ Other assistants use their own systems and share less about them, so treat firm 
 | Earn coverage on respected sites | It shapes how you're described |
 | Keep the site crawlable | If it can't be read, it can't be cited |
 
+## One question becomes several searches
+An AI feature may break a question into related searches and combine what it finds. Google calls this **query fan-out**. "Best e-invoice software for a small restaurant" could trigger searches about prices, restaurant features, compliance and reviews.
+
+**Do:** answer the main question near the top of a strong page, then cover the follow-ups a buyer would really ask, such as price, limits, alternatives and who it suits. A table helps when people are comparing options.
+**Don't:** publish a page for every variation. Google says that doing this mainly to manipulate rankings or AI answers breaks its scaled content abuse policy.
+
+If several thin pages already answer the same question, merge them into one and 301 redirect the rest.
+
+## What others say about you
+Assistants also draw on sites you don't own. A mention can shape an answer even without a link.
+
+- **Coverage and reviews:** original research, expert comment and real customer reviews.
+- **Forums such as Reddit:** studies often find them cited, but the share varies a lot. One early 2026 study put Reddit at 24% of Perplexity's citations and 0.1% of Gemini's. Join in as yourself, say who you work for and be useful. Fake accounts and planted praise are spam.
+- **YouTube:** often cited too, again depending on the assistant. Clear titles, chapters and corrected captions help viewers find the answer, and give systems accurate text to work with.
+- **Consistent facts:** your About page, product pages, directory profiles and schema markup should give the same name, audience and price. Schema isn't required for Google's AI features, but it must match what's on the page.
+
+Check which sources are cited for **your** buyers' questions before you choose where to spend time.
+
 ## Measure it
 - Search Console's Generative AI performance report
-- GA4 referrals from assistant domains
+- GA4's AI Assistant channel, plus referrals it misses
 - A fixed set of 20 buyer questions, checked monthly by hand. Record whether you're mentioned, how and which sources are cited
 - "How did you hear about us?" with an AI assistant option
 
@@ -681,6 +699,9 @@ Other assistants use their own systems and share less about them, so treat firm 
         ["“Our llms.txt file will get you into AI Overviews”", 1, "Google says it doesn't use llms.txt for Search."],
         ["Track 20 buyer questions every month", 0, "A consistent sample shows a trend."],
         ["“Guaranteed first position in ChatGPT”", 1, "Nobody can guarantee this, and answers vary."],
+        ["“We'll publish 200 pages, one for each way of asking”", 1, "This risks breaking Google's scaled content abuse policy."],
+        ["Correct an outdated price on a directory that assistants cite", 0, "You fix the source of a wrong answer."],
+        ["“We'll post 50 recommendations on Reddit from different accounts”", 1, "Fake mentions are spam, and they can damage trust in the brand."],
         ["Fix pages that can't be crawled", 0, "Being readable is a requirement for being cited."],
       ],
     },
@@ -688,6 +709,93 @@ Other assistants use their own systems and share less about them, so treat firm 
       q("According to Google, what does a page need to appear in its AI features?", ["An llms.txt file", "Special AI schema", "To be indexed and eligible for a snippet", "At least 3,000 words"], 2, "There's no separate technical requirement or special markup."),
       q("Which content is hardest for an AI answer to replace?", ["A generic definition", "Your own test results and pricing data", "A list of common tips", "A rewritten Wikipedia article"], 1, "It exists only because you did the work."),
       q("What's a fair way to track visibility in assistants?", ["One screenshot", "A fixed question set checked regularly", "Domain Authority", "Total sessions"], 1, "Repeating the same questions makes changes visible."),
+      q("What's a good response to query fan-out?", ["A page for every wording", "One strong page that also answers the real follow-up questions", "Hidden text listing all the questions", "Shorter pages"], 1, "Google can understand several topics on one page, and mass-produced variations risk breaking its spam policy."),
     ],
+    tool: { href: "/seo-lab/ai-visibility", label: "Open the AI visibility audit" },
+  },
+  {
+    id: "seo-ai-access",
+    title: "AI search access and measurement",
+    minutes: 14,
+    level: "Advanced",
+    skill: "ai-marketing",
+    summary: "Check that AI crawlers can reach your pages, then measure what assistants say and send.",
+    objectives: ["Tell search, training and user-triggered bots apart", "Find blocks that robots.txt doesn't show", "Run a monthly prompt check and read AI traffic in GA4"],
+    bridge: "Think of it as deliverability for AI search. A blocked crawler is like a blocked sending domain: the content may be excellent, but it never arrives.",
+    body: `## Different bots do different jobs
+| Bot | Job | If you block it in robots.txt |
+| Googlebot | Google Search, including AI Overviews and AI Mode | You disappear from Google Search |
+| OAI-SearchBot | Finds pages for ChatGPT search | You won't appear in ChatGPT search answers, except as a plain navigational link |
+| GPTBot | Collects content that may train OpenAI's models | No effect on ChatGPT search |
+| ChatGPT-User | Opens a page because a person asked | robots.txt may not apply |
+| PerplexityBot | Finds pages for Perplexity search | Your pages may not be surfaced or linked there |
+
+Search and training are separate choices. A company can allow OAI-SearchBot and block GPTBot:
+
+{{User-agent: OAI-SearchBot}}
+{{Allow: /}}
+{{User-agent: GPTBot}}
+{{Disallow: /}}
+
+Names and rules change, so check each company's own documentation before you send a request to a developer.
+
+## Three places a page gets blocked
+- **robots.txt:** easy to check. Open yourdomain.com/robots.txt.
+- **Firewall or CDN:** robots.txt can say yes while the firewall says no. In July 2025 Cloudflare began blocking AI crawlers by default for new domains, so ask how yours is set.
+- **Scripts:** Google can run JavaScript. A December 2024 study by Vercel found that the main OpenAI, Anthropic and Perplexity crawlers didn't. Put prices, specifications and key answers in the HTML that the server sends.
+
+Server logs settle the argument. They show which bot asked for which page and whether it got a 200 (served) or a 403 (refused). Bot names can be faked, so developers should confirm them against the published IP ranges.
+
+## Run a monthly prompt check
+Write 20 questions that real buyers ask, and keep the wording fixed. Include **branded** questions ("How much does BukuPro cost?") and **non-branded** ones ("best e-invoice software for small business").
+
+| Record | Why |
+| Assistant and date | Answers differ and change |
+| Absent, mentioned or cited | A mention has no link. A citation does |
+| Tone and accuracy | A wrong price does more harm than no mention |
+| Sources cited | Shows which page to correct or which site to approach |
+| Competitors named, and their sources | Shows where you're missing |
+
+Report branded and non-branded results separately. Being found by people who already know your name is the easy part.
+
+When an answer is wrong, find the source it cites. Correct your own pages first, then ask the other site for an update.
+
+## Read AI traffic in GA4
+In May 2026 GA4 added an **AI Assistant** channel. It's useful, but it doesn't show everything:
+
+| Visit | Where it usually lands |
+| A recognised assistant with a referrer | AI Assistant |
+| An assistant GA4 doesn't recognise, such as Perplexity when this was checked | Referral |
+| Many visits from mobile apps | Direct, because no referrer is passed |
+| Clicks from AI Overviews and AI Mode | Organic Search |
+
+A custom channel group can move known referrers into one row. It can't recover visits that arrived without a referrer. Treat the total as a minimum, and look at leads as well as sessions.
+
+## Search Console
+- The **Generative AI performance** report shows how often you appear in Google's AI features.
+- **Platform properties** let you add your YouTube, Instagram, TikTok or X account and see how its content performs in Google Search. They don't measure views on the platforms themselves.
+
+> Fix access first, then wrong facts, then gaps in content. Reporting improvements come last, because they don't change what a buyer sees.`,
+    practice: {
+      title: "Where's the problem?",
+      prompt: "Each clue comes from an AI visibility check. Decide what kind of problem it is.",
+      categories: ["Access", "Wrong facts", "Missing content or mentions", "Measurement"],
+      items: [
+        ["Server logs show a 403 for every PerplexityBot request", 0, "The firewall is refusing it, whatever robots.txt says."],
+        ["An assistant quotes last year's price and cites a directory", 1, "Correct the listing it's using as a source."],
+        ["Competitors are cited from a comparison article that doesn't include you", 2, "You're absent from a source that shapes the answer."],
+        ["Perplexity visits are listed under Referral", 3, "The visits are real, but they're grouped in a different channel."],
+        ["robots.txt disallows OAI-SearchBot", 0, "That keeps your pages out of ChatGPT search answers."],
+        ["No page explains how you differ from the best-known alternative", 2, "Buyers ask, and you've given nothing to cite."],
+        ["The About page describes a different audience from the product page", 1, "Conflicting facts lead to conflicting answers."],
+      ],
+    },
+    quiz: [
+      q("You want to appear in ChatGPT search but not be used for training. What do you do?", ["Block both bots", "Allow OAI-SearchBot and block GPTBot", "Allow GPTBot and block OAI-SearchBot", "Add noindex"], 1, "OpenAI treats the two settings independently."),
+      q("robots.txt allows a crawler, but it never gets a page. Where do you look next?", ["The meta description", "The firewall or CDN settings and the server logs", "The keyword list", "Domain Authority"], 1, "Firewalls can refuse a bot that robots.txt allows."),
+      q("Where does GA4 count a click from an AI Overview?", ["AI Assistant", "Referral", "Organic Search", "Unassigned"], 2, "It's still a visit from Google Search."),
+      q("An assistant gives the wrong price. What's the best first step?", ["Publish ten new articles", "Find the cited source and correct it", "Block the assistant", "Take a screenshot and wait"], 1, "Fixing the source removes the reason for the error."),
+    ],
+    tool: { href: "/seo-lab/ai-visibility", label: "Practise the AI visibility audit" },
   },
 ];

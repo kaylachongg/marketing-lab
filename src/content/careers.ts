@@ -40,7 +40,7 @@ export const CAREERS: Career[] = [
     fit: "Your writing and segmentation skills help. You'd need technical depth and a record of organic results.",
     skills: { "keyword-research": 4, "onpage-seo": 4, "technical-seo": 4, "content-strategy": 4, copywriting: 3, "ga4-gtm": 3, reporting: 3, "ai-marketing": 3 },
     missions: ["local-clinic", "seo-new-site"],
-    lessons: ["seo-audits", "seo-crawling", "seo-content", "seo-geo"],
+    lessons: ["seo-audits", "seo-crawling", "seo-content", "seo-geo", "seo-ai-access"],
     interview: ["Organic traffic dropped 30% last month. How do you investigate?", "How do you get developers to prioritise SEO work?", "How is AI search changing your approach?"],
   },
   {

@@ -15,7 +15,8 @@ export const SEO_MODULES: { title: string; lesson: string; exercise?: string }[]
   { title: "SEO audits", lesson: "seo-audits", exercise: "audit" },
   { title: "SEM and paid search", lesson: "sem-paid-search" },
   { title: "Google Ads keyword strategy", lesson: "sem-keyword-strategy" },
-  { title: "GEO and AI search", lesson: "seo-geo" },
+  { title: "GEO and AI search", lesson: "seo-geo", exercise: "ai-visibility" },
+  { title: "AI search access and measurement", lesson: "seo-ai-access", exercise: "ai-visibility" },
 ];
 
 export const SEO_EXERCISES = [
@@ -25,6 +26,7 @@ export const SEO_EXERCISES = [
   { id: "snippet", title: "Snippet editor", text: "Rewrite a title and description with a live preview and checks." },
   { id: "crawl", title: "Crawl and index diagnosis", text: "Read robots.txt and page signals, then predict what Google will do." },
   { id: "search-console", title: "Search Console opportunities", text: "Turn a query report into the right next actions." },
+  { id: "ai-visibility", title: "AI visibility audit: BukuPro", text: "Use crawler logs, prompt checks and GA4 data to find out why AI assistants skip or misquote a company." },
 ];
 export const getSeoExercise = (id: string) => SEO_EXERCISES.find((e) => e.id === id);
 
@@ -176,7 +178,8 @@ export const PRIORITIES: { id: Priority; label: string }[] = [
   { id: "low", label: "Low: when convenient" },
   { id: "none", label: "Not a problem" },
 ];
-export const AUDIT_FINDINGS: { id: string; text: string; answer: Priority; why: string; fix: string }[] = [
+export interface AuditFinding { id: string; text: string; answer: Priority; why: string; fix: string }
+export const AUDIT_FINDINGS: AuditFinding[] = [
   { id: "noindex", text: "Four treatment pages are set to noindex", answer: "high", why: "Invisalign and implants can't appear in Google at all. It's probably left over from the staging site.", fix: "Remove noindex from the four treatment pages, then request indexing in Search Console." },
   { id: "404", text: "/invisalign-kl returns 404 after the relaunch", answer: "high", why: "It lost 640 clicks a month and the value of 23 linking websites, for the most profitable service.", fix: "301 redirect /invisalign-kl to /services/invisalign and update the four internal links." },
   { id: "cheras", text: "The Cheras page is a copy of Bangsar, with a canonical to /bangsar", answer: "high", why: "Google is told to ignore the page, and a whole branch is missing from local search.", fix: "Write unique Cheras content, and set the canonical to itself." },
@@ -194,13 +197,13 @@ export const AUDIT_FINDINGS: { id: string; text: string; answer: Priority; why: 
 ];
 const RANK: Record<Priority, number> = { none: 0, low: 1, medium: 2, high: 3 };
 /** Full marks for the right priority, half for one step away. Calling a non-issue a problem (or the reverse) earns nothing. */
-export function scoreAudit(picks: Record<string, Priority>): number {
-  const pts = AUDIT_FINDINGS.reduce((t, f) => {
+export function scoreAudit(picks: Record<string, Priority>, findings = AUDIT_FINDINGS): number {
+  const pts = findings.reduce((t, f) => {
     const p = picks[f.id];
     if (!p) return t;
     if (p === f.answer) return t + 1;
     if (p === "none" || f.answer === "none") return t;
     return t + (Math.abs(RANK[p] - RANK[f.answer]) === 1 ? 0.5 : 0);
   }, 0);
-  return pts / AUDIT_FINDINGS.length;
+  return pts / findings.length;
 }

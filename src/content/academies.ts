@@ -53,13 +53,13 @@ export const ACADEMIES: Academy[] = [
       { title: "Authority and local", text: "Backlinks, digital PR and map results." },
       { title: "SEM and AI search", text: "Paid and organic together, keyword strategy and GEO." },
     ],
-    competencies: ["Prioritise keywords by business value", "Match page type to intent", "Diagnose crawl and index problems", "Run a prioritised SEO audit", "Find opportunities in Search Console", "Assess GEO claims against evidence"],
+    competencies: ["Prioritise keywords by business value", "Match page type to intent", "Diagnose crawl and index problems", "Run a prioritised SEO audit", "Find opportunities in Search Console", "Assess GEO claims against evidence", "Audit a brand's visibility in AI answers"],
     skills: ["keyword-research", "onpage-seo", "technical-seo", "content-strategy", "google-ads"],
     paths: [
       { id: "seo-foundations", title: "SEO foundations", outcome: "A keyword map and optimised pages.", lessons: ["seo-fundamentals", "seo-keywords", "seo-intent", "seo-onpage", "seo-internal"] },
       { id: "technical-seo", title: "Technical SEO & audits", outcome: "A prioritised audit of a sample website.", lessons: ["seo-technical", "seo-crawling", "seo-gsc", "seo-audits"] },
       { id: "organic-growth", title: "Organic growth", outcome: "A content, authority and local plan.", lessons: ["seo-content", "seo-backlinks", "seo-local"] },
-      { id: "sem-ai-search", title: "SEM & AI search", outcome: "A combined paid, organic and AI search approach.", lessons: ["sem-paid-search", "sem-keyword-strategy", "seo-geo"] },
+      { id: "sem-ai-search", title: "SEM & AI search", outcome: "A combined paid, organic and AI search approach.", lessons: ["sem-paid-search", "sem-keyword-strategy", "seo-geo", "seo-ai-access"] },
     ],
   },
   {
@@ -131,7 +131,7 @@ export const ACADEMIES: Academy[] = [
     ],
     competencies: ["Choose suitable tasks for AI", "Write a structured AI brief", "Set guardrails on platform automation", "Review AI output for risk"],
     skills: ["ai-marketing"],
-    paths: [{ id: "ai-core", title: "AI-powered marketer", outcome: "A reusable brief and a review checklist.", lessons: ["ai-workflow", "ai-prompting", "ai-in-platforms", "ai-governance", "seo-geo"] }],
+    paths: [{ id: "ai-core", title: "AI-powered marketer", outcome: "A reusable brief and a review checklist.", lessons: ["ai-workflow", "ai-prompting", "ai-in-platforms", "ai-governance", "seo-geo", "seo-ai-access"] }],
   },
   {
     slug: "martech", title: "Marketing Technology & Operations", short: "MarTech", icon: "Workflow",

@@ -8,8 +8,9 @@ import { Ready } from "@/components/ready";
 import { CharCount } from "@/components/sim";
 import { Badge, Button, ButtonLink, Callout, Field, Input, PageHeader, Panel, Progress, Select, Table, Tabs, Textarea, type Tone } from "@/components/ui";
 import { lessonHref } from "@/content/academies";
+import { AI_AUDIT_BACKGROUND, AI_AUDIT_FINDINGS, AI_AUDIT_ROBOTS, AI_SITE_FACTS, AI_TRAFFIC, BOT_LOG, presence, PROMPT_CHECKS, PROMPT_ENGINES, type Seen } from "@/content/ai-visibility";
 import { getLesson } from "@/content/lessons";
-import { AUDIT_FINDINGS, AUDIT_SITE, CRAWL_EXERCISE, CRAWL_ROBOTS, getSeoExercise, GSC_EXERCISE, GSC_ROWS, INTENT_EXERCISE, KEYWORD_OPTIONS, keywordScore, PRIORITIES, scoreAudit, SEO_EXERCISES, SEO_MODULES, type Priority } from "@/content/seo-exercises";
+import { AUDIT_FINDINGS, AUDIT_SITE, CRAWL_EXERCISE, CRAWL_ROBOTS, getSeoExercise, GSC_EXERCISE, GSC_ROWS, INTENT_EXERCISE, KEYWORD_OPTIONS, keywordScore, PRIORITIES, scoreAudit, SEO_EXERCISES, SEO_MODULES, type AuditFinding, type Priority } from "@/content/seo-exercises";
 import { num, pct, ratio } from "@/lib/format";
 import { isDone, share } from "@/lib/progress";
 import { addPortfolio, recordExercise } from "@/lib/store";
@@ -17,7 +18,7 @@ import { addPortfolio, recordExercise } from "@/lib/store";
 export function SeoLabView() {
   return (
     <>
-      <PageHeader title="SEO & Search Lab" intro="Fifteen modules, each with a practical exercise, and six larger exercises on sample data." />
+      <PageHeader title="SEO & Search Lab" intro="Sixteen modules and seven practical exercises on sample data." />
       <Ready>
         {(s) => (
           <div className="space-y-5">
@@ -89,6 +90,7 @@ export function SeoExerciseView({ id }: { id: string }) {
             {id === "keywords" && <KeywordExercise onScore={score} />}
             {id === "snippet" && <SnippetExercise onScore={score} />}
             {id === "audit" && <AuditExercise onScore={score} best={s.exercises["seo-audit"]?.best} />}
+            {id === "ai-visibility" && <AiVisibilityExercise onScore={score} best={s.exercises["seo-ai-visibility"]?.best} />}
           </div>
         )}
       </Ready>
@@ -166,13 +168,6 @@ const PRI_TONE: Record<Priority, Tone> = { high: "bad", medium: "warn", low: "ne
 
 function AuditExercise({ onScore, best }: { onScore: (v: number) => void; best?: number }) {
   const [tab, setTab] = useState<"pages" | "search" | "other">("pages");
-  const [picks, setPicks] = useState<Record<string, Priority>>({});
-  const [checked, setChecked] = useState(false);
-  const [summary, setSummary] = useState("");
-  const [saved, setSaved] = useState(false);
-  const n = Object.keys(picks).length;
-  const score = scoreAudit(picks);
-  const label = (p: Priority) => PRIORITIES.find((x) => x.id === p)!.label.split(":")[0];
   return (
     <>
       <Panel title="The brief" action={<ScoreBadge score={best} />}><p className="max-w-[72ch]">{AUDIT_SITE.background}</p></Panel>
@@ -197,9 +192,27 @@ function AuditExercise({ onScore, best }: { onScore: (v: number) => void; best?:
         ]} />}
         {tab === "other" && <div className="space-y-4"><pre className="overflow-x-auto rounded-lg bg-rail p-4 font-mono text-[13px] text-white">{AUDIT_SITE.robots}</pre><dl className="space-y-3">{AUDIT_SITE.extra.map((x) => <div key={x.label}><dt className="font-semibold">{x.label}</dt><dd className="text-sm text-muted">{x.value}</dd></div>)}</dl></div>}
       </Panel>
-      <Panel title="Judge each finding" note="A tool reported these 14 items. Some matter a lot, and some aren't problems at all.">
+      <FindingJudge findings={AUDIT_FINDINGS} onScore={onScore} prompt="Write the summary for the clinic owner" placeholder="Bookings fell because…" portfolio={{ title: "SEO audit: Senyum Dental", type: "SEO audit", skills: ["technical-seo", "onpage-seo"] }} />
+    </>
+  );
+}
+
+interface JudgeProps { findings: AuditFinding[]; onScore: (v: number) => void; prompt: string; placeholder: string; portfolio: { title: string; type: string; skills: string[] } }
+
+/** Judge a list of findings, compare with the model audit, then write it up for the portfolio. */
+function FindingJudge({ findings, onScore, prompt, placeholder, portfolio }: JudgeProps) {
+  const [picks, setPicks] = useState<Record<string, Priority>>({});
+  const [checked, setChecked] = useState(false);
+  const [summary, setSummary] = useState("");
+  const [saved, setSaved] = useState(false);
+  const n = Object.keys(picks).length;
+  const score = scoreAudit(picks, findings);
+  const label = (p: Priority) => PRIORITIES.find((x) => x.id === p)!.label.split(":")[0];
+  return (
+    <>
+      <Panel title="Judge each finding" note={`The check reported these ${findings.length} items. Some matter a lot, and some aren't problems at all.`}>
         <ul className="divide-y divide-line border-y border-line">
-          {AUDIT_FINDINGS.map((f) => (
+          {findings.map((f) => (
             <li key={f.id} className="py-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="min-w-0 flex-[1_1_18rem]">{f.text}</span>
@@ -210,22 +223,63 @@ function AuditExercise({ onScore, best }: { onScore: (v: number) => void; best?:
           ))}
         </ul>
         <div className="mt-4 flex flex-wrap items-center gap-3" aria-live="polite">
-          {checked ? <><strong>Audit judgement: {Math.round(score * 100)}%</strong><Button size="sm" variant="secondary" onClick={() => { setChecked(false); setPicks({}); setSaved(false); }}>Start again</Button></> : <><Button disabled={n < AUDIT_FINDINGS.length} onClick={() => { setChecked(true); onScore(score); }}>Check my audit</Button><span className="text-sm text-muted">{n} of {AUDIT_FINDINGS.length} judged</span></>}
+          {checked ? <><strong>Audit judgement: {Math.round(score * 100)}%</strong><Button size="sm" variant="secondary" onClick={() => { setChecked(false); setPicks({}); setSaved(false); }}>Start again</Button></> : <><Button disabled={n < findings.length} onClick={() => { setChecked(true); onScore(score); }}>Check my audit</Button><span className="text-sm text-muted">{n} of {findings.length} judged</span></>}
         </div>
       </Panel>
       {checked && (
-        <Panel title="Write the summary for the clinic owner" note="They aren't technical. Say what's wrong, what it costs them and what to do first.">
-          <Textarea aria-label="Audit summary" rows={7} value={summary} onChange={(e) => { setSummary(e.target.value); setSaved(false); }} placeholder="Bookings fell because…" />
+        <Panel title={prompt} note="They aren't technical. Say what's wrong, what it costs them and what to do first.">
+          <Textarea aria-label="Audit summary" rows={7} value={summary} onChange={(e) => { setSummary(e.target.value); setSaved(false); }} placeholder={placeholder} />
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Button disabled={summary.trim().length < 80 || saved} onClick={() => {
-              addPortfolio({ title: "SEO audit: Senyum Dental", kind: "practice", type: "SEO audit", skills: ["technical-seo", "onpage-seo"], summary: summary.trim(), reflection: "",
-                details: [...(["high", "medium", "low"] as Priority[]).map((p) => ({ label: `${label(p)} priority`, value: AUDIT_FINDINGS.filter((f) => picks[f.id] === p).map((f) => f.text).join("\n") || "None" })), { label: "Judgement score", value: `${Math.round(score * 100)}% against the model audit` }] });
+              addPortfolio({ ...portfolio, kind: "practice", summary: summary.trim(), reflection: "",
+                details: [...(["high", "medium", "low"] as Priority[]).map((p) => ({ label: `${label(p)} priority`, value: findings.filter((f) => picks[f.id] === p).map((f) => f.text).join("\n") || "None" })), { label: "Judgement score", value: `${Math.round(score * 100)}% against the model audit` }] });
               setSaved(true);
             }}>Save audit to portfolio</Button>
             {saved ? <span role="status" className="text-sm text-good">Saved. <Link href="/portfolio" className="font-semibold underline">Open my portfolio</Link></span> : <span className="text-sm text-muted">{summary.trim().length < 80 ? "Write at least 80 characters." : ""}</span>}
           </div>
         </Panel>
       )}
+    </>
+  );
+}
+
+const SEEN_TONE: Record<Seen, Tone> = { Cited: "good", Mentioned: "warn", Absent: "neutral" };
+
+function AiVisibilityExercise({ onScore, best }: { onScore: (v: number) => void; best?: number }) {
+  const [tab, setTab] = useState<"access" | "prompts" | "traffic" | "facts">("access");
+  const branded = presence(true), open = presence(false);
+  return (
+    <>
+      <Panel title="The brief" action={<ScoreBadge score={best} />}><p className="max-w-[72ch]">{AI_AUDIT_BACKGROUND}</p></Panel>
+      <Panel title="Evidence" note="Sample data made for practice, last 28 days. No real assistant was asked." action={<Tabs label="Evidence" value={tab} onChange={setTab} items={[{ id: "access", label: "Crawler access" }, { id: "prompts", label: "Prompt checks" }, { id: "traffic", label: "GA4" }, { id: "facts", label: "Site and brand" }]} />}>
+        {tab === "access" && <div className="space-y-4">
+          <pre tabIndex={0} aria-label="robots.txt" className="overflow-x-auto rounded-lg bg-rail p-4 font-mono text-[13px] text-white">{AI_AUDIT_ROBOTS}</pre>
+          <Table caption="Server log by crawler" rows={BOT_LOG} rowKey={(b) => b.bot} columns={[
+            { key: "b", label: "Crawler", render: (b) => <span className="block min-w-44"><span className="font-medium">{b.bot}</span><span className="block text-[13px] text-muted">{b.job}</span></span> },
+            { key: "r", label: "Requests", right: true, render: (b) => num(b.requests) },
+            { key: "o", label: "Served (200)", right: true, render: (b) => num(b.ok) },
+            { key: "x", label: "Refused (403)", right: true, render: (b) => (b.blocked ? <Badge tone="bad">{num(b.blocked)}</Badge> : 0) },
+            { key: "n", label: "Note", render: (b) => <span className="block min-w-44 text-muted">{b.note}</span> },
+          ]} />
+        </div>}
+        {tab === "prompts" && <div className="space-y-4">
+          <p>BukuPro appears in <strong>{branded.seen} of {branded.total}</strong> branded checks and <strong>{open.seen} of {open.total}</strong> non-branded checks. Cited means the answer links to BukuPro&rsquo;s site. Mentioned means it&rsquo;s named without a link.</p>
+          <Table caption="Prompt checks by assistant" rows={PROMPT_CHECKS} rowKey={(p) => p.prompt} columns={[
+            { key: "p", label: "Question", render: (p) => <span className="block min-w-48">{p.prompt}<span className="block text-[13px] text-muted">{p.branded ? "Branded" : "Non-branded"}</span></span> },
+            ...PROMPT_ENGINES.map(([k, name]) => ({ key: k, label: name, render: (p: (typeof PROMPT_CHECKS)[number]) => <Badge tone={SEEN_TONE[p[k]]}>{p[k]}</Badge> })),
+            { key: "a", label: "What it said, and sources cited", render: (p) => <span className="block min-w-44">{p.accuracy}<span className="block text-[13px] text-muted">Sources: {p.sources}</span></span> },
+          ]} />
+        </div>}
+        {tab === "traffic" && <Table caption="GA4 sessions and trials by channel" rows={AI_TRAFFIC} rowKey={(t) => t.channel + t.source} columns={[
+          { key: "c", label: "Channel", render: (t) => <span className="font-medium">{t.channel}</span> },
+          { key: "s", label: "Source", render: (t) => <span className="text-muted">{t.source}</span> },
+          { key: "n", label: "Sessions", right: true, render: (t) => num(t.sessions) },
+          { key: "t", label: "Trials", right: true, render: (t) => num(t.trials) },
+          { key: "r", label: "Trial rate", right: true, render: (t) => pct(ratio(t.trials, t.sessions), 1) },
+        ]} />}
+        {tab === "facts" && <dl className="space-y-3">{AI_SITE_FACTS.map((x) => <div key={x.label}><dt className="font-semibold">{x.label}</dt><dd className="text-sm text-muted">{x.value}</dd></div>)}</dl>}
+      </Panel>
+      <FindingJudge findings={AI_AUDIT_FINDINGS} onScore={onScore} prompt="Write the summary for the founder" placeholder="Assistants quote the wrong price because…" portfolio={{ title: "AI visibility audit: BukuPro", type: "AI search audit", skills: ["ai-marketing", "technical-seo"] }} />
     </>
   );
 }
