@@ -6,7 +6,6 @@ import { BarList, LineChart } from "@/components/charts";
 import { Ready } from "@/components/ready";
 import { CharCount, Checks, Delta, Section, Stepper } from "@/components/sim";
 import { Badge, Button, ButtonLink, Callout, Choice, cx, Dialog, Empty, Field, Input, PageHeader, Panel, Select, SimulatedBadge, SimulatedFrame, Stat, Table, Tabs, Textarea } from "@/components/ui";
-import type { Place } from "@/content/google-questions";
 import { mult, num, pct, ratio, rm, uid } from "@/lib/format";
 import { addPortfolio, log, update } from "@/lib/store";
 import type { AppState, SavedGoogle } from "@/lib/store/state";
@@ -44,8 +43,7 @@ const start = (scenarioId: string) =>
 
 function PickScenario() {
   return (
-    <div className="space-y-5 pb-12">
-      <AskHelp place="pick" />
+    <div className="space-y-5">
       <Panel title="Choose a business" note="All businesses and figures are invented for practice. Volumes and CPCs are sample data, not live market data.">
         <ul className="grid gap-4 md:grid-cols-2">
           {GOOGLE_SCENARIOS.map((x) => (
@@ -62,6 +60,7 @@ function PickScenario() {
           ))}
         </ul>
       </Panel>
+      <AskHelp place="pick" />
     </div>
   );
 }
@@ -90,7 +89,7 @@ function Workspace({ saved, s }: { saved: SavedGoogle; s: AppState }) {
   const guide = !saved.hideGuide;
   const props = { d, sc, set, guide, last: saved.runs[0] };
   return (
-    <div className="space-y-5 pb-12">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Tabs label="Simulator view" value={view} onChange={setView} items={[{ id: "build", label: "Build" }, { id: "results", label: `Results${saved.runs.length ? ` (${saved.runs[0].period})` : ""}` }]} />
         <div className="flex flex-wrap gap-2">
@@ -107,7 +106,6 @@ function Workspace({ saved, s }: { saved: SavedGoogle; s: AppState }) {
           </div>
         </Dialog>
       )}
-      <AskHelp place={view === "results" && saved.runs.length ? "results" : (d.step as Place)} context={{ sc, d, run: saved.runs[0] }} />
       {view === "build" ? (
         <div className="grid gap-5 lg:grid-cols-[200px_minmax(0,1fr)]">
           <nav aria-label="Campaign steps" className="min-w-0 lg:sticky lg:top-6 lg:self-start">
@@ -141,7 +139,7 @@ function Workspace({ saved, s }: { saved: SavedGoogle; s: AppState }) {
   );
 }
 
-function ScenarioStep({ sc, guide }: StepProps) {
+function ScenarioStep({ d, sc, guide, last }: StepProps) {
   return (
     <Section title={sc.name} note={sc.sector}>
       <p className="max-w-[68ch]">{sc.background}</p>
@@ -152,6 +150,7 @@ function ScenarioStep({ sc, guide }: StepProps) {
         <Stat label="Target CPA" value={`RM${sc.targetCpa}`} />
       </dl>
       {guide && <ScenarioGuide sc={sc} />}
+      <AskHelp place={0} context={{ sc, d, run: last }} />
       <h3 className="mb-2 font-bold">Pages you can send people to</h3>
       <ul className="list-disc pl-5 text-sm">{sc.pages.map((p) => <li key={p.id}>{p.label}</li>)}</ul>
       <p className="mt-4 text-sm text-muted">To use another business, choose “Start a new campaign” above.</p>
@@ -159,12 +158,13 @@ function ScenarioStep({ sc, guide }: StepProps) {
   );
 }
 
-function GoalStep({ d, sc, set, guide }: StepProps) {
+function GoalStep({ d, sc, set, guide, last }: StepProps) {
   const cpc = sc.terms.filter((t) => t.kind === "core").reduce((a, t) => a + t.cpc, 0) / sc.terms.filter((t) => t.kind === "core").length;
   const clicks = d.budget / cpc;
   return (
     <Section title="What should this campaign achieve?">
       {guide && <BudgetGuide d={d} sc={sc} set={set} />}
+      <AskHelp place={1} context={{ sc, d, run: last }} />
       <fieldset className="mt-4">
         <legend className="sr-only">Campaign objective</legend>
         <div className="grid gap-3 sm:grid-cols-3">
@@ -184,7 +184,7 @@ function GoalStep({ d, sc, set, guide }: StepProps) {
   );
 }
 
-function KeywordStep({ d, sc, set, guide }: StepProps) {
+function KeywordStep({ d, sc, set, guide, last }: StepProps) {
   const [query, setQuery] = useState("");
   const [theme, setTheme] = useState("");
   const [target, setTarget] = useState(d.groups[0]?.id ?? "");
@@ -213,6 +213,7 @@ function KeywordStep({ d, sc, set, guide }: StepProps) {
   return (
     <Section title="Research keywords and build ad groups" note="Make one ad group for each need, then add keywords that a single ad could answer. Not every idea in the list is worth buying.">
       {guide && <KeywordGuide d={d} sc={sc} set={set} />}
+      <AskHelp place={2} context={{ sc, d, run: last }} />
       <div className="mb-5 flex flex-wrap items-end gap-3">
         <div className="w-full max-w-72"><Field label="New ad group">{(p) => <Input {...p} list="group-names" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addGroup()} placeholder={sc.themes[0].label} />}</Field></div>
         <datalist id="group-names">{sc.themes.map((t) => <option key={t.id} value={t.label} />)}</datalist>
@@ -275,7 +276,7 @@ function KeywordStep({ d, sc, set, guide }: StepProps) {
   );
 }
 
-function NegativeStep({ d, sc, set, guide }: StepProps) {
+function NegativeStep({ d, sc, set, guide, last }: StepProps) {
   const [text, setText] = useState("");
   const [match, setMatch] = useState<MatchType>("broad");
   const all = d.groups.flatMap((g) => g.keywords);
@@ -289,6 +290,7 @@ function NegativeStep({ d, sc, set, guide }: StepProps) {
   return (
     <Section title="Exclude searches you don't want" note="Negatives match literal words. They don't cover plurals or synonyms, so add “job” and “jobs” separately.">
       {guide && <NegativeGuide d={d} sc={sc} set={set} />}
+      <AskHelp place={3} context={{ sc, d, run: last }} />
       <div className="grid gap-3 sm:grid-cols-[1fr_170px_auto] sm:items-end">
         <Field label="Negative keywords" hint="Separate several with commas">{(p) => <Input {...p} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} placeholder="free, jobs, course" />}</Field>
         <Field label="Match type" hint="&nbsp;">{(p) => <Select {...p} value={match} onChange={(e) => setMatch(e.target.value as MatchType)}>{(Object.keys(MATCH_LABEL) as MatchType[]).map((m) => <option key={m} value={m}>{MATCH_LABEL[m]}</option>)}</Select>}</Field>
@@ -316,7 +318,7 @@ function NegativeStep({ d, sc, set, guide }: StepProps) {
   );
 }
 
-function AdsStep({ d, sc, set, guide }: StepProps) {
+function AdsStep({ d, sc, set, guide, last }: StepProps) {
   const [open, setOpen] = useState(d.groups[0]?.id ?? "");
   const g = d.groups.find((x) => x.id === open) ?? d.groups[0];
   if (!g) return <Empty title="Create an ad group first" action={<Button size="sm" onClick={() => set({ step: 2 })}>Go to Keywords</Button>}>Each ad group gets its own responsive search ad.</Empty>;
@@ -343,6 +345,7 @@ function AdsStep({ d, sc, set, guide }: StepProps) {
     <Section title="Write responsive search ads" note="Each headline has to make sense beside any other. Cover the search, a benefit, proof, an offer and an action.">
       {d.groups.length > 1 && <div className="mb-5"><Tabs label="Ad group" value={g.id} onChange={setOpen} items={d.groups.map((x) => ({ id: x.id, label: x.name }))} /></div>}
       {guide && <AdsGuide g={g} sc={sc} patch={patch} />}
+      <AskHelp place={4} context={{ sc, d, run: last }} />
       <div className="grid gap-7 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className="space-y-6">
           <Field label="Landing page">{(p) => <Select {...p} value={g.pageId} onChange={(e) => patch({ pageId: e.target.value })}>{sc.pages.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</Select>}</Field>
@@ -371,6 +374,7 @@ function BidStep({ d, sc, set, guide, last }: StepProps) {
   return (
     <Section title="Choose a bidding strategy" note={`Your target is RM${sc.targetCpa} per ${sc.conversion.toLowerCase()}. Break-even ROAS is ${mult(1 / sc.margin)}.`}>
       {guide && <BidGuide d={d} sc={sc} set={set} last={last} />}
+      <AskHelp place={5} context={{ sc, d, run: last }} />
       <fieldset>
         <legend className="sr-only">Bidding strategy</legend>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -387,11 +391,12 @@ function BidStep({ d, sc, set, guide, last }: StepProps) {
   );
 }
 
-function SettingsStep({ d, sc, set, guide }: StepProps) {
+function SettingsStep({ d, sc, set, guide, last }: StepProps) {
   const toggle = (k: "tracking" | "presenceOnly" | "searchPartners" | "displayNetwork", title: string, text: string) => <Choice type="checkbox" name={k} checked={d[k]} onChange={() => set({ [k]: !d[k] })} title={title}>{text}</Choice>;
   return (
     <Section title="Check the settings" note="New campaigns start with defaults that favour reach. Decide whether each one suits this business.">
       {guide && <SettingsGuide d={d} sc={sc} set={set} />}
+      <AskHelp place={6} context={{ sc, d, run: last }} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Location">{(p) => <Select {...p} value={d.location} onChange={(e) => set({ location: e.target.value as GoogleDraft["location"] })}><option value="malaysia">All of Malaysia</option><option value="klang">Klang Valley only</option></Select>}</Field>
         <Field label="Ad schedule">{(p) => <Select {...p} value={d.schedule} onChange={(e) => set({ schedule: e.target.value as GoogleDraft["schedule"] })}><option value="all">All day, every day</option><option value="business">Business hours only</option></Select>}</Field>
@@ -406,7 +411,7 @@ function SettingsStep({ d, sc, set, guide }: StepProps) {
   );
 }
 
-function ReviewStep({ d, sc, checks, go, guide }: StepProps & { checks: ReturnType<typeof reviewGoogle>; go: (i: number) => void }) {
+function ReviewStep({ d, sc, checks, go, guide, last }: StepProps & { checks: ReturnType<typeof reviewGoogle>; go: (i: number) => void }) {
   const rows: [string, string, number][] = [
     ["Business", sc.name, 0],
     ["Objective", OBJECTIVES[d.objective].label, 1],
@@ -421,6 +426,7 @@ function ReviewStep({ d, sc, checks, go, guide }: StepProps & { checks: ReturnTy
   return (
     <Section title="Review before launch">
       {guide && <ReviewGuide sc={sc} />}
+      <AskHelp place={7} context={{ sc, d, run: last }} />
       <dl className="my-5 divide-y divide-line border-y border-line text-sm">
         {rows.map(([k, v, step]) => (
           <div key={k} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 py-2.5 sm:grid-cols-[160px_1fr_auto]">
@@ -504,6 +510,7 @@ function Results({ saved, sc, set, go, launch, blocked }: { saved: SavedGoogle; 
             : <Callout tone={cpa <= sc.targetCpa ? "good" : "warn"} title={cpa <= sc.targetCpa ? `On target: ${rm(cpa)} against RM${sc.targetCpa}` : `Above target: ${rm(cpa)} against RM${sc.targetCpa}`}>After ad spend, this period {profit >= 0 ? "made" : "lost"} about RM{num(Math.abs(profit))} in gross profit (value × {pct(sc.margin, 0)} margin − spend).{t.conversions < 15 && " With this few conversions, part of the result is chance."}</Callout>}
         </div>
       </SimulatedFrame>
+      <AskHelp place="results" context={{ sc, d, run: saved.runs[0] }} />
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Panel title="Daily performance" action={<Tabs label="Metric" value={metric} onChange={setMetric} items={[{ id: "clicks", label: "Clicks" }, { id: "cost", label: "Spend" }, { id: "conversions", label: "Conversions" }]} />}>
