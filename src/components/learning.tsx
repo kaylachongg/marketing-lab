@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Check, CircleCheck, Circle, X } from "lucide-react";
 import { getLesson } from "@/content/lessons";
+import { QUIZ_NOTES } from "@/content/lessons/quiz-notes";
 import { lessonHref } from "@/content/academies";
 import { isDone } from "@/lib/progress";
 import type { AppState } from "@/lib/store/state";
@@ -35,7 +36,8 @@ function Verdict({ ok, children }: { ok: boolean; children: React.ReactNode }) {
   );
 }
 
-export function Quiz({ questions, onScore }: { questions: QuizQuestion[]; onScore: (score: number) => void }) {
+/** "lesson" finds the notes that explain each wrong option. */
+export function Quiz({ lesson, questions, onScore }: { lesson: string; questions: QuizQuestion[]; onScore: (score: number) => void }) {
   const [picked, setPicked] = useState<Record<number, number>>({});
   const [checked, setChecked] = useState(false);
   const right = questions.filter((x, i) => picked[i] === x.answer).length;
@@ -52,7 +54,7 @@ export function Quiz({ questions, onScore }: { questions: QuizQuestion[]; onScor
               </label>
             ))}
           </div>
-          {checked && <Verdict ok={picked[i] === x.answer}>{x.why}</Verdict>}
+          {checked && <Explained x={x} picked={picked[i]} notes={QUIZ_NOTES[lesson]?.[i]} />}
         </fieldset>
       ))}
       <div className="flex flex-wrap items-center gap-3" aria-live="polite">
@@ -69,6 +71,32 @@ export function Quiz({ questions, onScore }: { questions: QuizQuestion[]; onScor
         )}
       </div>
     </div>
+  );
+}
+
+/** Why the right answer is right, why the picked one isn't, and the rest on request. */
+function Explained({ x, picked, notes = [] }: { x: QuizQuestion; picked: number; notes?: string[] }) {
+  const ok = picked === x.answer;
+  const wrong = x.options.flatMap((option, j) => (j === x.answer ? [] : [{ option, j }])).map((o, n) => ({ ...o, note: notes[n] })).filter((o) => o.note);
+  const mine = wrong.find((o) => o.j === picked);
+  const rest = wrong.filter((o) => o !== mine);
+  return (
+    <>
+      <Verdict ok={ok}>
+        {ok ? x.why : (
+          <>
+            {mine && <span className="block"><strong>Why not “{mine.option}”:</strong> {mine.note}</span>}
+            <span className={mine ? "mt-1.5 block" : undefined}><strong>Why “{x.options[x.answer]}” is right:</strong> {x.why}</span>
+          </>
+        )}
+      </Verdict>
+      {rest.length > 0 && (
+        <details className="mt-2 text-sm">
+          <summary className="w-fit font-semibold text-brand">Why not the other options?</summary>
+          <ul className="mt-1.5 list-disc space-y-1 pl-5">{rest.map((o) => <li key={o.j}><strong>{o.option}:</strong> {o.note}</li>)}</ul>
+        </details>
+      )}
+    </>
   );
 }
 

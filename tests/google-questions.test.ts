@@ -3,9 +3,11 @@ import { getLesson } from "@/content/lessons";
 import { getQuestion, PLACE_QUESTIONS, QUESTIONS } from "@/content/google-questions";
 import { newGoogleDraft, simulateGoogle, STEPS } from "@/lib/sim/google";
 import { GOOGLE_SCENARIOS } from "@/lib/sim/google-data";
-import { ask, nearly, ownNumbers } from "@/lib/sim/google-questions";
+import { makeAsk, nearly } from "@/lib/ask";
+import { ownNumbers } from "@/lib/sim/own-numbers";
 import { goodDraft } from "./fixtures";
 
+const ask = makeAsk(QUESTIONS);
 const top = (text: string) => { const [x] = ask(text); return x?.sure ? x.question.id : null; };
 
 describe("Google Ads questions", () => {

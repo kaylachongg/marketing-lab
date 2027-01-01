@@ -12,6 +12,7 @@ import { getLesson, LESSONS } from "@/content/lessons";
 import { getSkill } from "@/content/skills";
 import { academyLevel, academyProgress, isDone, share, skillLevel } from "@/lib/progress";
 import { completeLesson, recordLessonScore, reopenLesson, useStore } from "@/lib/store";
+import { LessonAsk } from "./ask";
 
 export function AcademiesView() {
   const [query, setQuery] = useState("");
@@ -134,13 +135,14 @@ export function LessonView({ id }: { id: string }) {
         {l.bridge && <div className="mb-7"><Callout tone="pro" title="From your CRM experience">{l.bridge}</Callout></div>}
         <LessonBody text={l.body} />
       </article>
+      <LessonAsk lesson={id} />
       {l.practice && (
         <Panel className="mt-5" title={l.practice.title} action={<ScoreBadge score={rec?.practiceBest} />}>
           <SortActivity ex={l.practice} onScore={(v) => recordLessonScore(id, "practiceBest", v)} />
         </Panel>
       )}
       <Panel className="mt-5" title="Check your understanding" action={<ScoreBadge score={rec?.quizBest} />}>
-        <Quiz questions={l.quiz} onScore={(v) => recordLessonScore(id, "quizBest", v)} />
+        <Quiz lesson={id} questions={l.quiz} onScore={(v) => recordLessonScore(id, "quizBest", v)} />
       </Panel>
       {l.tool && (
         <Panel className="mt-5" title="Now use it">

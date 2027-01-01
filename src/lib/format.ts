@@ -9,3 +9,5 @@ export const mult = (v: number | null) => (v === null || !Number.isFinite(v) ? "
 export const ratio = (a: number, b: number): number | null => (b > 0 ? a / b : null);
 export const day = (iso: string) => new Date(iso).toLocaleDateString("en-MY", { day: "numeric", month: "short", year: "numeric" });
 export const uid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+/** For heading links. */
+export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
