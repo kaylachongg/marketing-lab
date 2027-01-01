@@ -135,8 +135,8 @@ export function LessonView({ id }: { id: string }) {
         <ul className="mb-6 mt-2 list-disc space-y-1 pl-5 marker:text-brand">{l.objectives.map((o) => <li key={o}>{o}</li>)}</ul>
         {l.bridge && <div className="mb-7"><Callout tone="pro" title="From your CRM experience">{l.bridge}</Callout></div>}
         <LessonBody text={l.body} />
+        <ReadMarker id={id} />
       </article>
-      <ReadMarker id={id} />
       {l.practice && (
         <Panel className="mt-5" title={l.practice.title} action={<ScoreBadge score={rec?.practiceBest} />}>
           <SortActivity ex={l.practice} onScore={(v) => recordLessonScore(id, "practiceBest", v)} />
