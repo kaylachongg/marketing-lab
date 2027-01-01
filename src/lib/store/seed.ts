@@ -1,5 +1,5 @@
 import type { Level } from "@/lib/types";
-import { emptyState, type AppState, type SkillRating } from "./state";
+import { emptyState, type AppState, type LessonRecord, type SkillRating } from "./state";
 
 const ago = (days: number) => new Date(Date.now() - days * 864e5).toISOString();
 const ahead = (days: number) => new Date(Date.now() + days * 864e5).toISOString().slice(0, 10);
@@ -10,6 +10,8 @@ const rating = (k: Level, e: Level, a: Level, d: Level, note: string): SkillRati
 
 const CRM_NOTE = "Starting estimate from your 5+ years in CRM and lifecycle marketing. Adjust it if it's off.";
 const GAP_NOTE = "Starting estimate: you listed this as a learning gap. Rate it once you have evidence.";
+
+const SAMPLE_QUIZ: Record<string, number> = { "gads-auction": 1, "gads-structure": 2 / 3, "seo-fundamentals": 1, "seo-intent": 1, "crm-lifecycle-map": 1 };
 
 /** First-run workspace: estimates from Kayla's stated background plus clearly flagged sample activity. */
 export function seedState(): AppState {
@@ -32,12 +34,12 @@ export function seedState(): AppState {
     cro: rating(1, 1, 0, 0, GAP_NOTE),
     "ai-marketing": rating(1, 1, 0, 0, GAP_NOTE),
   };
-  const done = (id: string, days: number, quiz: number) => (s.lessons[id] = { completedAt: ago(days), quizBest: quiz, sample: true });
-  done("gads-auction", 6, 1);
-  done("gads-structure", 4, 2 / 3);
-  done("seo-fundamentals", 9, 1);
-  done("seo-intent", 2, 1);
-  done("crm-lifecycle-map", 12, 1);
+  const done = (id: string, days: number) => (s.lessons[id] = { completedAt: ago(days), quizBest: SAMPLE_QUIZ[id], sample: true });
+  done("gads-auction", 6);
+  done("gads-structure", 4);
+  done("seo-fundamentals", 9);
+  done("seo-intent", 2);
+  done("crm-lifecycle-map", 12);
   s.goals = [
     { id: "g1", text: "Launch a first simulated Google Ads campaign", due: ahead(5), done: false, sample: true },
     { id: "g2", text: "Finish the SEO audit exercise", due: ahead(12), done: false, sample: true },
@@ -51,10 +53,24 @@ export function seedState(): AppState {
   return s;
 }
 
+/** A lesson record without its invented parts. Undefined when nothing in it is the person's own. */
+export function ownRecord(id: string, r: LessonRecord): LessonRecord | undefined {
+  if (!r.sample) return r;
+  const own: LessonRecord = {};
+  if (r.quizBest !== undefined && r.quizBest !== SAMPLE_QUIZ[id]) own.quizBest = r.quizBest;
+  if (r.practiceBest !== undefined) own.practiceBest = r.practiceBest;
+  return Object.keys(own).length ? own : undefined;
+}
+
 export function withoutSamples(s: AppState): AppState {
   return {
     ...s,
-    lessons: Object.fromEntries(Object.entries(s.lessons).filter(([, r]) => !r.sample)),
+    lessons: Object.fromEntries(
+      Object.entries(s.lessons).flatMap(([id, r]) => {
+        const own = ownRecord(id, r);
+        return own ? [[id, own]] : [];
+      }),
+    ),
     goals: s.goals.filter((g) => !g.sample),
     activity: s.activity.filter((a) => !a.sample),
     portfolio: s.portfolio.filter((p) => !p.sample),

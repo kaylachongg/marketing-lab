@@ -14,6 +14,7 @@ import { getSkill } from "@/content/skills";
 import { day, uid } from "@/lib/format";
 import { academyLevel, activePaths, gapsFor, isDone, overall, recommended, strengths } from "@/lib/progress";
 import { update } from "@/lib/store";
+import { studySummary } from "@/lib/study";
 import { hasSamples, withoutSamples } from "@/lib/store/seed";
 import type { AppState } from "@/lib/store/state";
 
@@ -45,6 +46,7 @@ function Dashboard({ s }: { s: AppState }) {
   const recs = recommended(s);
   const done = LESSONS.filter((l) => isDone(s, l.id)).length;
   const next = recs[0] && getLesson(recs[0].id);
+  const study = studySummary(s);
   const missionsDone = Object.values(s.missions).filter((m) => m.submittedAt).length;
   return (
     <div className="space-y-5">
@@ -65,7 +67,8 @@ function Dashboard({ s }: { s: AppState }) {
             <span className="font-display text-3xl font-bold">{Math.round(overall(s) * 100)}%</span>
           </div>
           <Progress value={overall(s)} label="Overall learning progress" className="mt-2 !bg-rail-raised [&>div]:!bg-[#2fc49a]" />
-          <dl className="mt-5 grid grid-cols-3 gap-4 [&_dt]:text-rail-text">
+          <dl className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4 xl:grid-cols-2 [&_dt]:text-rail-text">
+            <Stat label="Studied today" value={study.today.length + study.todayOther.length} />
             <Stat label="Lessons" value={`${done}/${LESSONS.length}`} />
             <Stat label="Missions" value={missionsDone} />
             <Stat label="Portfolio items" value={s.portfolio.length} />

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { StudyLayout } from "@/components/study";
 import { homeAcademy } from "@/content/academies";
 import { getLesson, LESSONS } from "@/content/lessons";
 import { LessonView } from "@/views/academies";
@@ -12,5 +13,9 @@ export async function generateMetadata({ params }: PageProps<"/academies/[slug]/
 export default async function Page({ params }: PageProps<"/academies/[slug]/[lesson]">) {
   const { lesson } = await params;
   if (!getLesson(lesson)) notFound();
-  return <LessonView key={lesson} id={lesson} />;
+  return (
+    <StudyLayout academy={homeAcademy(lesson).slug} current={lesson}>
+      <LessonView key={lesson} id={lesson} />
+    </StudyLayout>
+  );
 }
