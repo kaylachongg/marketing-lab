@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Check, CircleCheck, Circle, X } from "lucide-react";
 import { getLesson } from "@/content/lessons";
 import { QUIZ_NOTES } from "@/content/lessons/quiz-notes";
-import { lessonHref } from "@/content/academies";
+import { lessonHref, lessonNumber } from "@/content/academies";
 import { isDone } from "@/lib/progress";
 import type { AppState } from "@/lib/store/state";
 import type { QuizQuestion, SortExercise } from "@/lib/types";
@@ -19,7 +19,7 @@ export function LessonRow({ id, s, note }: { id: string; s: AppState; note?: str
     <Link href={lessonHref(id)} className="group flex items-start gap-3 rounded-lg px-2 py-2.5 hover:bg-sunken">
       {done ? <CircleCheck size={20} className="mt-0.5 shrink-0 text-brand" aria-label="Completed" /> : <Circle size={20} className="mt-0.5 shrink-0 text-line-strong" aria-label="Not completed" />}
       <span className="min-w-0 flex-1">
-        <span className="block font-semibold group-hover:text-brand">{l.title}</span>
+        <span className="block font-semibold group-hover:text-brand"><span className="tabular-nums text-muted">{lessonNumber(id)}</span> {l.title}</span>
         <span className="block text-sm text-muted">{note ?? l.summary}</span>
       </span>
       <span className="shrink-0 text-[13px] text-muted">{l.minutes} min</span>

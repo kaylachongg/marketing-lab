@@ -7,7 +7,7 @@ import { TProfile } from "@/components/charts";
 import { LessonRow } from "@/components/learning";
 import { Ready } from "@/components/ready";
 import { Badge, Button, ButtonLink, Empty, Field, Input, Panel, Progress, Stat } from "@/components/ui";
-import { ACADEMIES, lessonHref } from "@/content/academies";
+import { ACADEMIES, lessonHref, lessonNumber } from "@/content/academies";
 import { CAREERS, getCareer } from "@/content/careers";
 import { getLesson, LESSONS } from "@/content/lessons";
 import { getSkill } from "@/content/skills";
@@ -57,7 +57,7 @@ function Dashboard({ s }: { s: AppState }) {
             Your CRM and lifecycle experience is the deep column of your T. You&rsquo;re working toward <strong className="text-white">{role.title}</strong>, so the fastest gains now are in {gaps.slice(0, 2).map((g) => g.skill.name).join(" and ") || "keeping your skills current"}.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
-            {next && <ButtonLink href={lessonHref(next.id)} className="!bg-white !text-rail hover:!bg-brand-soft">Continue: {next.title}</ButtonLink>}
+            {next && <ButtonLink href={lessonHref(next.id)} className="!bg-white !text-rail hover:!bg-brand-soft">Continue: {lessonNumber(next.id)} {next.title}</ButtonLink>}
             <ButtonLink href="/ads-lab" className="!bg-rail-raised hover:!bg-brand">Open the ads simulators</ButtonLink>
           </div>
         </div>
@@ -126,7 +126,7 @@ function Dashboard({ s }: { s: AppState }) {
                     <span className="text-sm tabular-nums text-muted">{Math.round(p.done * p.path.lessons.length)} of {p.path.lessons.length}</span>
                   </div>
                   <Progress value={p.done} label={`${p.path.title} progress`} className="mt-1.5" />
-                  <p className="mt-1 text-sm text-muted">Next: <Link href={lessonHref(p.next)} className="text-brand hover:underline">{getLesson(p.next)?.title}</Link></p>
+                  <p className="mt-1 text-sm text-muted">Next: <Link href={lessonHref(p.next)} className="text-brand hover:underline">{lessonNumber(p.next)} {getLesson(p.next)?.title}</Link></p>
                 </li>
               ))}
             </ul>
