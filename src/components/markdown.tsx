@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { slug } from "@/lib/format";
 
 /** Inline marks used in lesson text: **bold** and {{code}}. */
 export function inline(text: string): ReactNode[] {
@@ -25,7 +26,7 @@ export function LessonBody({ text }: { text: string }) {
     const l = lines[i];
     if (!l) i++;
     else if (l.startsWith("## ")) {
-      out.push(<h2 key={i} className="mt-9 mb-3 text-[22px] font-bold first:mt-0">{l.slice(3)}</h2>);
+      out.push(<h2 key={i} id={slug(l.slice(3))} className="mt-9 mb-3 text-[22px] font-bold first:mt-0">{l.slice(3)}</h2>);
       i++;
     } else if (l.startsWith("- ")) {
       const g = take((x) => x.startsWith("- "), i);

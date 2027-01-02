@@ -21,6 +21,8 @@ Deploy by importing the repository in Vercel. The defaults work.
 | --- | --- |
 | `src/content` | Lessons, academies, missions, careers, exercises and sample data. Edit these to change the curriculum. |
 | `src/content/google-questions.ts` | Written answers behind “Ask a question” in the Google Ads simulator. Add an entry to answer a new question. |
+| `src/content/lesson-questions.ts` | Written answers behind “Ask a question” in the lessons |
+| `src/content/lessons/quiz-notes.ts` | Why each wrong quiz option is wrong. Every new quiz question needs an entry. |
 | `src/lib/sim` | Google and Meta simulation engines (pure functions, seeded so that results repeat) |
 | `src/lib/store` | State, persistence and first-visit data |
 | `src/views` | One interactive view for each area |

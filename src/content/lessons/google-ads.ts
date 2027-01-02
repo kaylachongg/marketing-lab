@@ -245,8 +245,8 @@ A keyword with a score of 4 and RM12 of spend isn't urgent. A keyword with a sco
 
 > Don't chase 10/10. Competitor names and very broad topics naturally score low. If a low-scoring keyword converts within target, keep it.`,
     quiz: [
-      q("Ad relevance is below average and the other two are fine. What do you do?", ["Speed up the page", "Raise bids", "Split the ad group so ads match the keywords", "Add negatives for competitors"], 2, "Relevance is about the match between keyword and ad."),
-      q("Which keyword do you work on first?", ["Score 3, RM8 spend", "Score 5, RM1,900 spend", "Score 9, RM2,500 spend", "Score 2, no impressions"], 1, "It combines meaningful spend with room to improve."),
+      q("Ad relevance is below average and the other two are fine. What do you do?", ["Speed up the page", "Raise bids", "Split the ad group so ads match the keywords", "Add negatives for competitors"], 2, "Ad relevance asks one thing: does the ad match what the person searched for? It's low when one ad has to cover keywords about different things. Split them, and each group gets an ad that fits its searches."),
+      q("Which keyword do you work on first?", ["Score 3, RM8 spend", "Score 5, RM1,900 spend", "Score 9, RM2,500 spend", "Score 2, no impressions"], 1, "Look for two things together: a lot of spend, and room to improve. RM1,900 is real money, and 5 out of 10 can still go up. Cutting that cost by even a tenth saves RM190."),
       q("A keyword scores 4/10 but its CPA is half your target. What now?", ["Pause it", "Keep it, and improve it if it's easy", "Move it to broad match", "Lower its bid to zero"], 1, "Profit is the goal and the score is only a clue."),
     ],
     tool,

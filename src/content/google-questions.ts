@@ -10,7 +10,7 @@ export interface AskContext {
   /** Latest results, once there are some. */
   run?: GoogleRun;
 }
-export type Topic = "Terms" | "Money and numbers" | "Building the campaign" | "Reading results";
+export type Topic = "Terms" | "Money and numbers" | "Building the campaign" | "Reading results" | "Lessons";
 export interface Question {
   id: string;
   topic: Topic;
@@ -112,7 +112,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: "quality-score", topic: "Terms", q: "What is Quality Score?", also: "quality 7/10 out of 10 score relevance low quality",
-    a: ["**A 1 to 10 rating of how well your ad and page answer a search.** It looks at how likely people are to click, how well the ad matches and how useful the page is.", "Better quality usually means cheaper clicks and a higher position. Treat the score as a clue about what to fix, not as the goal."],
+    a: ["**A 1 to 10 rating of how well your ad and page answer a search.** It looks at how likely people are to click, how well the ad matches and how useful the page is.", "Higher is better. As a rough guide, 1 to 4 is weak, 5 to 6 is average and 7 to 10 is good. Google doesn't publish official bands.", "Better quality usually means cheaper clicks and a higher position. Treat the score as a clue about what to fix, not as the goal."],
     here: (c) => { const r = c.run?.rows.filter((x) => x.groupId && x.impressions) ?? []; const n = r.reduce((t, x) => t + x.impressions, 0); return n ? `${last(c)} your average was ${(r.reduce((t, x) => t + x.quality * x.impressions, 0) / n).toFixed(1)} out of 10. This simulator uses its own simplified score.` : null; },
     email: "Like sender reputation: a good one gets you better placement for less.",
     related: ["lower-cpc", "landing-page", "auction"], lesson: "gads-quality",
@@ -229,12 +229,12 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: "keyword-research", topic: "Building the campaign", q: "Where do real keyword numbers come from?", also: "keyword planner google trends research tool search volume find keywords",
-    a: ["**Google Keyword Planner,** inside a Google Ads account. It gives ideas, monthly searches and bid estimates. Google Trends shows whether interest is rising and when it peaks.", "Free alternatives: Google's autocomplete, the “People also ask” box, and the exact words customers use in emails and calls.", "The numbers in this simulator are sample data."],
+    a: ["**Google Keyword Planner,** inside a Google Ads account. It gives ideas, monthly searches and bid estimates. Google Trends shows whether interest is rising and when it peaks.", "Free alternatives: Google's autocomplete, the “People also ask” box, and the exact words customers use in emails and calls.", "The numbers in the Google Ads simulator are sample data."],
     related: ["which-keywords", "real-money"],
   },
   {
     id: "negatives-too-many", topic: "Building the campaign", q: "Can negative keywords block good customers?", also: "too many negatives risk blocking wrong free mistake",
-    a: ["**Yes.** Before you block a word, ask whether a real customer might use it. Blocking “free” also blocks “free trial”. Blocking “cheap” may lose people who would still pay your price.", "The Negatives step lists the searches your keywords could trigger and marks the blocked ones. Read that list after each change."],
+    a: ["**Yes.** Before you block a word, ask whether a real customer might use it. Blocking “free” also blocks “free trial”. Blocking “cheap” may lose people who would still pay your price.", "In the simulator, the Negatives step lists the searches your keywords could trigger and marks the blocked ones. Read that list after each change."],
     related: ["negatives", "match-types", "keyword-vs-search-term"], lesson: "gads-keywords",
   },
   {
