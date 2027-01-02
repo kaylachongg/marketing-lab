@@ -8,7 +8,7 @@ import { LessonBody } from "@/components/markdown";
 import { Ready } from "@/components/ready";
 import { ReadMarker, StudyPanel } from "@/components/study";
 import { Badge, Button, ButtonLink, Callout, Empty, Input, PageHeader, Panel, Progress } from "@/components/ui";
-import { ACADEMIES, academyLessons, getAcademy, homeAcademy, lessonHref } from "@/content/academies";
+import { ACADEMIES, academyLessons, academyNumber, getAcademy, homeAcademy, homeLessons, lessonHref, lessonNumber } from "@/content/academies";
 import { getLesson, LESSONS } from "@/content/lessons";
 import { getSkill } from "@/content/skills";
 import { academyLevel, academyProgress, isDone, share, skillLevel } from "@/lib/progress";
@@ -43,7 +43,7 @@ export function AcademiesView() {
                       <Link href={`/academies/${a.slug}`} className="group flex h-full flex-col rounded-xl border border-line bg-surface p-5 transition-colors hover:border-brand">
                         <span className="flex items-start gap-3">
                           <Icon size={22} className="mt-0.5 shrink-0 text-brand" aria-hidden />
-                          <span className="font-display text-[17px] font-bold leading-snug group-hover:text-brand">{a.title}</span>
+                          <span className="font-display text-[17px] font-bold leading-snug group-hover:text-brand">{academyNumber(a)}. {a.title}</span>
                         </span>
                         <span className="mt-2 flex-1 text-sm text-muted">{a.summary}</span>
                         <span className="mt-4 flex justify-between text-[13px] text-muted">
@@ -68,7 +68,7 @@ export function AcademyView({ slug }: { slug: string }) {
   const a = getAcademy(slug)!;
   return (
     <>
-      <PageHeader title={a.title} intro={a.summary} back={{ href: "/academies", label: "All academies" }} />
+      <PageHeader title={`${academyNumber(a)}. ${a.title}`} intro={a.summary} back={{ href: "/academies", label: "All academies" }} />
       <Ready>
         {(s) => {
           const next = academyLessons(a).find((id) => !isDone(s, id));
@@ -88,7 +88,7 @@ export function AcademyView({ slug }: { slug: string }) {
                 <Panel title="Progress in this academy">
                   <p className="font-display text-3xl font-bold">{Math.round(academyProgress(s, a) * 100)}%</p>
                   <Progress value={academyProgress(s, a)} label="Academy progress" className="my-3" />
-                  {next ? <ButtonLink href={lessonHref(next)} className="w-full">Continue: {getLesson(next)?.title}</ButtonLink> : <p className="text-sm">You&rsquo;ve finished every lesson here. <Link href="/skills" className="font-semibold text-brand underline">Review your skill rating</Link> if you have evidence.</p>}
+                  {next ? <ButtonLink href={lessonHref(next)} className="w-full">Continue: {lessonNumber(next)} {getLesson(next)?.title}</ButtonLink> : <p className="text-sm">You&rsquo;ve finished every lesson here. <Link href="/skills" className="font-semibold text-brand underline">Review your skill rating</Link> if you have evidence.</p>}
                 </Panel>
                 <Panel title="Topics">
                   <dl className="space-y-3">{a.topics.map((t) => <div key={t.title}><dt className="font-semibold">{t.title}</dt><dd className="text-sm text-muted">{t.text}</dd></div>)}</dl>
@@ -120,11 +120,13 @@ export function LessonView({ id }: { id: string }) {
   const rec = s.lessons[id];
   const done = isDone(s, id);
   const path = a.paths.find((p) => p.lessons.includes(id));
+  const siblings = homeLessons(a);
   const order = path?.lessons ?? [];
   const nextId = order[order.indexOf(id) + 1];
   return (
     <div className="mx-auto max-w-[760px]">
-      <PageHeader title={l.title} intro={l.summary} back={{ href: `/academies/${a.slug}`, label: a.title }} />
+      <PageHeader title={`${lessonNumber(id)} ${l.title}`} intro={l.summary} back={{ href: `/academies/${a.slug}`, label: `${academyNumber(a)}. ${a.title}` }} />
+      <p className="-mt-4 mb-4 text-sm font-medium text-muted">Academy {academyNumber(a)} of {ACADEMIES.length}, lesson {siblings.indexOf(id) + 1} of {siblings.length}{path && ` (${path.title})`}</p>
       <div className="mb-6 flex flex-wrap items-center gap-2">
         <Badge>{l.minutes} min</Badge>
         <Badge>{l.level}</Badge>
@@ -158,7 +160,7 @@ export function LessonView({ id }: { id: string }) {
           {done ? <Button variant="secondary" onClick={() => reopenLesson(id)}>Mark as not completed</Button> : <Button disabled={!ready} onClick={() => completeLesson(id, l.title, lessonHref(id))}>Mark lesson complete</Button>}
           {done && <span className="text-sm text-muted">Your skill level doesn&rsquo;t change. <Link href={`/skills#${l.skill}`} className="font-semibold text-brand underline">Rate it yourself</Link>.</span>}
         </div>
-        {nextId && <ButtonLink href={lessonHref(nextId)} variant={done ? "primary" : "ghost"}>Next: {getLesson(nextId)?.title}</ButtonLink>}
+        {nextId && <ButtonLink href={lessonHref(nextId)} variant={done ? "primary" : "ghost"}>Next: {lessonNumber(nextId)} {getLesson(nextId)?.title}</ButtonLink>}
       </div>
     </div>
   );

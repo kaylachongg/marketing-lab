@@ -182,3 +182,12 @@ const PREFIX: Record<string, string> = { gads: "performance-advertising", meta: 
 for (const a of ACADEMIES) for (const id of academyLessons(a)) HOME[id] ??= ACADEMIES.find((x) => x.slug === PREFIX[id.split("-")[0]]) ?? a;
 
 export const lessonHref = (id: string) => `/academies/${homeAcademy(id).slug}/${id}`;
+
+/**
+ * Course numbers such as "3.6": academy, then lesson. Worked out from the order of ACADEMIES and their paths,
+ * so they can't drift. A lesson listed in several academies keeps the number from its home.
+ */
+export const homeLessons = (a: Academy) => academyLessons(a).filter((id) => homeAcademy(id) === a);
+export const academyNumber = (a: Academy) => ACADEMIES.indexOf(a) + 1;
+const NUMBERS = new Map(ACADEMIES.flatMap((a) => homeLessons(a).map((id, i) => [id, `${academyNumber(a)}.${i + 1}`] as const)));
+export const lessonNumber = (id: string) => NUMBERS.get(id) ?? "";

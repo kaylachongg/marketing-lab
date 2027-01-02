@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, CircleCheck, CircleDashed } from "lucide-react";
-import { lessonHref } from "@/content/academies";
+import { academyNumber, lessonHref, lessonNumber } from "@/content/academies";
 import { day } from "@/lib/format";
 import { recordStudied, useStore } from "@/lib/store";
 import { studySummary, type Covered } from "@/lib/study";
@@ -19,7 +19,7 @@ function CoveredRow({ c, current, date }: { c: Covered; current?: string; date?:
       <Link href={lessonHref(c.lesson.id)} aria-current={here ? "page" : undefined} className={cx("group flex items-start gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-sunken", here && "bg-brand-soft")}>
         <Icon size={16} className={cx("mt-0.5 shrink-0", done ? "text-brand" : "text-muted")} aria-hidden />
         <span className="min-w-0">
-          <span className="block font-medium group-hover:text-brand">{c.lesson.title}</span>
+          <span className="block font-medium group-hover:text-brand"><span className="tabular-nums text-muted">{lessonNumber(c.lesson.id)}</span> {c.lesson.title}</span>
           <span className="block text-[13px] text-muted">{facts.filter(Boolean).join(", ")}</span>
         </span>
       </Link>
@@ -72,7 +72,7 @@ export function StudyPanel({ academy, current, compact }: { academy: string; cur
               {groups.map((g) => (
                 <details key={g.academy.slug} open={g.academy.slug === academy || groups.length === 1} className="group/acad py-1.5">
                   <summary className="flex list-none items-center justify-between gap-2 py-1 text-sm font-semibold [&::-webkit-details-marker]:hidden">
-                    {g.academy.short}
+                    {academyNumber(g.academy)}. {g.academy.short}
                     <span className="flex items-center gap-1 font-normal text-muted">{g.lessons.length} <ChevronDown size={15} aria-hidden className="transition-transform group-open/acad:rotate-180" /></span>
                   </summary>
                   <ul className="-mx-2">{g.lessons.map((c) => <CoveredRow key={c.lesson.id} c={c} current={current} date />)}</ul>
