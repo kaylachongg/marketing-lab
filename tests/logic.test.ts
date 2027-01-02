@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { AI_AUDIT_FINDINGS } from "@/content/ai-visibility";
 import { AUDIT_FINDINGS, scoreAudit } from "@/content/seo-exercises";
 import { REVIEW_DRAFT } from "@/content/ai-lab";
 import { MISSIONS, type Mission } from "@/content/missions";
@@ -53,6 +54,7 @@ test("A/B maths matches known values", () => {
 
 test("audit and AI review scoring", () => {
   expect(scoreAudit(Object.fromEntries(AUDIT_FINDINGS.map((f) => [f.id, f.answer])))).toBe(1);
+  expect(scoreAudit(Object.fromEntries(AI_AUDIT_FINDINGS.map((f) => [f.id, f.answer])), AI_AUDIT_FINDINGS)).toBe(1);
   expect(scoreReview(REVIEW_DRAFT.parts.filter((p) => p.issue).map((p) => p.id))).toBe(1);
   expect(scoreReview([])).toBe(0.5);
 });

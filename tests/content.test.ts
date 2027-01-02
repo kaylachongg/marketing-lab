@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { expect, test } from "vitest";
 import { AI_LESSONS } from "@/content/ai-lab";
+import { AI_AUDIT_FINDINGS, AI_TRAFFIC, BOT_LOG, PROMPT_CHECKS, presence } from "@/content/ai-visibility";
 import { ACADEMIES, academyLessons } from "@/content/academies";
 import { CAREERS } from "@/content/careers";
 import { ANALYTICS_MODULES, ANALYTICS_TOOLS } from "@/content/datasets";
@@ -47,7 +48,15 @@ test("all references resolve", () => {
   for (const id of CAREERS.flatMap((c) => c.missions)) expect(getMission(id), id).toBeDefined();
   for (const id of [...CAREERS.flatMap((c) => Object.keys(c.skills)), ...MISSIONS.flatMap((m) => m.skills), ...ACADEMIES.flatMap((a) => a.skills)]) expect(getSkill(id), id).toBeDefined();
   for (const m of MISSIONS) if (m.tool) route(m.tool.href);
-  expect(SEO_MODULES).toHaveLength(15);
+  expect(SEO_MODULES).toHaveLength(16);
   expect(ANALYTICS_MODULES).toHaveLength(11);
   unique(AUDIT_FINDINGS.map((f) => f.id));
+});
+
+test("AI visibility audit data is consistent", () => {
+  unique(AI_AUDIT_FINDINGS.map((f) => f.id));
+  for (const f of AI_AUDIT_FINDINGS) expect(f.fix === "", f.id).toBe(f.answer === "none");
+  for (const b of BOT_LOG) expect(b.ok + b.blocked, b.bot).toBe(b.requests);
+  for (const t of AI_TRAFFIC) expect(t.trials, t.source).toBeLessThanOrEqual(t.sessions);
+  expect(presence(true).total + presence(false).total).toBe(PROMPT_CHECKS.length * 4);
 });
