@@ -6,6 +6,7 @@ import { ICONS } from "@/components/icons";
 import { LessonRow, Quiz, ScoreBadge, SortActivity } from "@/components/learning";
 import { LessonBody } from "@/components/markdown";
 import { Ready } from "@/components/ready";
+import { ReadMarker, StudyPanel } from "@/components/study";
 import { Badge, Button, ButtonLink, Callout, Empty, Input, PageHeader, Panel, Progress } from "@/components/ui";
 import { ACADEMIES, academyLessons, getAcademy, homeAcademy, lessonHref } from "@/content/academies";
 import { getLesson, LESSONS } from "@/content/lessons";
@@ -82,7 +83,8 @@ export function AcademyView({ slug }: { slug: string }) {
                 ))}
               </div>
               <div className="space-y-5">
-                <Panel title="Your progress">
+                <StudyPanel academy={a.slug} />
+                <Panel title="Progress in this academy">
                   <p className="font-display text-3xl font-bold">{Math.round(academyProgress(s, a) * 100)}%</p>
                   <Progress value={academyProgress(s, a)} label="Academy progress" className="my-3" />
                   {next ? <ButtonLink href={lessonHref(next)} className="w-full">Continue: {getLesson(next)?.title}</ButtonLink> : <p className="text-sm">You&rsquo;ve finished every lesson here. <Link href="/skills" className="font-semibold text-brand underline">Review your skill rating</Link> if you have evidence.</p>}
@@ -133,6 +135,7 @@ export function LessonView({ id }: { id: string }) {
         <ul className="mb-6 mt-2 list-disc space-y-1 pl-5 marker:text-brand">{l.objectives.map((o) => <li key={o}>{o}</li>)}</ul>
         {l.bridge && <div className="mb-7"><Callout tone="pro" title="From your CRM experience">{l.bridge}</Callout></div>}
         <LessonBody text={l.body} />
+        <ReadMarker id={id} />
       </article>
       {l.practice && (
         <Panel className="mt-5" title={l.practice.title} action={<ScoreBadge score={rec?.practiceBest} />}>

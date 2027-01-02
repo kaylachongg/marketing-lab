@@ -17,6 +17,8 @@ export interface SkillRating {
 
 export interface LessonRecord {
   completedAt?: string;
+  /** Last time it was read to the end, answered or completed. Missing on records saved before Jan 2027. */
+  studiedAt?: string;
   quizBest?: number;
   practiceBest?: number;
   sample?: boolean;

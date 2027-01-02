@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { uid } from "@/lib/format";
 import { getRepository, type ProgressRepository } from "./repository";
-import { seedState } from "./seed";
+import { ownRecord, seedState } from "./seed";
 import { emptyState, type Activity, type AppState, type PortfolioItem } from "./state";
 
 interface Snapshot {
@@ -73,7 +73,8 @@ export function completeLesson(id: string, title: string, href: string) {
   update((s) => {
     const prev = s.lessons[id];
     if (prev?.completedAt) return s;
-    const next = { ...s, lessons: { ...s.lessons, [id]: { ...prev, completedAt: new Date().toISOString() } } };
+    const now = new Date().toISOString();
+    const next = { ...s, lessons: { ...s.lessons, [id]: { ...prev, completedAt: now, studiedAt: now } } };
     return log(next, { kind: "lesson", text: `Completed “${title}”`, href });
   });
 }
@@ -82,10 +83,17 @@ export function reopenLesson(id: string) {
   update((s) => ({ ...s, lessons: { ...s.lessons, [id]: { ...s.lessons[id], completedAt: undefined, sample: undefined } } }));
 }
 
+/** Real study on a sample lesson replaces the example data, so the record is the person's own from then on. */
+const own = (s: AppState, id: string) => (s.lessons[id] && ownRecord(id, s.lessons[id])) ?? {};
+
+export function recordStudied(id: string) {
+  update((s) => ({ ...s, lessons: { ...s.lessons, [id]: { ...own(s, id), studiedAt: new Date().toISOString() } } }));
+}
+
 export function recordLessonScore(id: string, field: "quizBest" | "practiceBest", score: number) {
   update((s) => {
-    const prev = s.lessons[id] ?? {};
-    return { ...s, lessons: { ...s.lessons, [id]: { ...prev, [field]: Math.max(prev[field] ?? 0, score) } } };
+    const prev = own(s, id);
+    return { ...s, lessons: { ...s.lessons, [id]: { ...prev, studiedAt: new Date().toISOString(), [field]: Math.max(prev[field] ?? 0, score) } } };
   });
 }
 
